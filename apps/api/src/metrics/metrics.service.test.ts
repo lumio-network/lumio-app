@@ -19,7 +19,29 @@ describe("MetricsService", () => {
 
     const output = metrics.getMetrics();
 
-    expect(output).toContain('http_requests_total{method="GET",status_code="501"} 2');
-    expect(output).toContain('http_requests_total{method="POST",status_code="201"} 1');
+    expect(output).toContain('http_requests_total{method="GET",status_code="5xx"} 2');
+    expect(output).toContain('http_requests_total{method="POST",status_code="2xx"} 1');
+  });
+
+  it("preserves common status codes and bounds the status label set", () => {
+    const metrics = new MetricsService();
+
+    metrics.recordRequest("GET", 200);
+    metrics.recordRequest("GET", 404);
+    metrics.recordRequest("GET", 500);
+    metrics.recordRequest("GET", 201);
+    metrics.recordRequest("GET", 202);
+    metrics.recordRequest("GET", 599);
+    metrics.recordRequest("GET", 600);
+
+    const output = metrics.getMetrics();
+
+    expect(output).toContain('http_requests_total{method="GET",status_code="200"} 1');
+    expect(output).toContain('http_requests_total{method="GET",status_code="404"} 1');
+    expect(output).toContain('http_requests_total{method="GET",status_code="500"} 1');
+    expect(output).toContain('http_requests_total{method="GET",status_code="2xx"} 2');
+    expect(output).toContain('http_requests_total{method="GET",status_code="5xx"} 1');
+    expect(output).toContain('http_requests_total{method="GET",status_code="other"} 1');
+    expect(output.match(/http_requests_total\{method="GET"/g)).toHaveLength(6);
   });
 });

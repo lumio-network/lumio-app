@@ -3,12 +3,27 @@ import { Injectable } from "@nestjs/common";
 const escapeLabel = (value: string) =>
   value.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/"/g, '\\"');
 
+const STATUS_LABELS = ["200", "404", "500", "2xx", "3xx", "4xx", "5xx", "other"] as const;
+
+const normalizeStatusLabel = (statusCode: number): (typeof STATUS_LABELS)[number] => {
+  const exactStatus = String(statusCode);
+  if (STATUS_LABELS.includes(exactStatus as (typeof STATUS_LABELS)[number])) {
+    return exactStatus as (typeof STATUS_LABELS)[number];
+  }
+
+  if (Number.isInteger(statusCode) && statusCode >= 100 && statusCode <= 599) {
+    return `${Math.floor(statusCode / 100)}xx` as (typeof STATUS_LABELS)[number];
+  }
+
+  return "other";
+};
+
 @Injectable()
 export class MetricsService {
   private readonly requestCounts = new Map<string, number>();
 
   recordRequest(method: string, statusCode: number): void {
-    const key = JSON.stringify([method, statusCode]);
+    const key = JSON.stringify([method, normalizeStatusLabel(statusCode)]);
     this.requestCounts.set(key, (this.requestCounts.get(key) ?? 0) + 1);
   }
 
@@ -53,7 +68,7 @@ export class MetricsService {
       ...[...this.requestCounts.entries()]
         .sort(([left], [right]) => left.localeCompare(right))
         .map(([key, count]) => {
-          const [method, statusCode] = JSON.parse(key) as [string, number];
+          const [method, statusCode] = JSON.parse(key) as [string, string];
           return `http_requests_total{method="${escapeLabel(method)}",status_code="${statusCode}"} ${count}`;
         }),
     ];

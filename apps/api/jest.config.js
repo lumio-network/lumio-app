@@ -5,7 +5,7 @@ module.exports = {
   transform: {
     "^.+\\.(t|j)s$": ["ts-jest", { tsconfig: { isolatedModules: true } }],
   },
-  collectCoverageFrom: ["**/*.(t|j)s", "!**/*.test.ts", "!**/*.e2e.test.ts"],
+  collectCoverageFrom: ["**/*.ts", "!**/*.test.ts", "!**/*.e2e.test.ts"],
   coverageDirectory: "../coverage",
   coverageThreshold: {
     global: {

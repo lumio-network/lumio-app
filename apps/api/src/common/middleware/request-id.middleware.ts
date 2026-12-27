@@ -3,6 +3,7 @@ import type { NestMiddleware } from "@nestjs/common";
 
 interface RequestWithId {
   headers: { "x-request-id"?: string | string[] };
+  requestId?: string;
 }
 
 interface ResponseWithHeaders {
@@ -14,6 +15,7 @@ export class RequestIdMiddleware implements NestMiddleware {
     const inboundId = request.headers["x-request-id"];
     const requestId = typeof inboundId === "string" && inboundId.trim() ? inboundId : randomUUID();
 
+    request.requestId = requestId;
     response.setHeader("X-Request-Id", requestId);
     next();
   }

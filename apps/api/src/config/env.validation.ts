@@ -45,7 +45,7 @@ export function validateEnv(config: Record<string, unknown>): AppConfig {
     }
   }
 
-  // CORS_ORIGINS – optional string; defaults applied in main.ts via ConfigService
+  // CORS_ORIGINS – optional string; defaults applied in this file by validateEnv
   const corsOrigins =
     config["CORS_ORIGINS"] !== undefined && config["CORS_ORIGINS"] !== ""
       ? String(config["CORS_ORIGINS"])

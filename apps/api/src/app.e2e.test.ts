@@ -3,12 +3,21 @@ import { VersioningType } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import request from "supertest";
 import { AppModule } from "./app.module";
+import { DatabaseHealthIndicator } from "./health/database-health.indicator";
 
 describe("API e2e", () => {
   let app: INestApplication;
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(DatabaseHealthIndicator)
+      .useValue({
+        check: jest.fn().mockResolvedValue({
+          status: "up",
+          details: "database probe succeeded",
+        }),
+      })
+      .compile();
     app = moduleRef.createNestApplication();
     app.enableVersioning({ type: VersioningType.URI, defaultVersion: "1" });
     await app.init();
@@ -45,6 +54,6 @@ describe("API e2e", () => {
     expect(response.headers["content-type"]).toContain("text/plain");
     expect(response.text).toContain("# TYPE process_cpu_user_seconds_total counter");
     expect(response.text).toContain("# TYPE http_requests_total counter");
-    expect(response.text).toMatch(/http_requests_total\{method="GET",status_code="501"\} [1-9]/);
+    expect(response.text).toMatch(/http_requests_total\{method="GET",status_code="5xx"\} [1-9]/);
   });
 });

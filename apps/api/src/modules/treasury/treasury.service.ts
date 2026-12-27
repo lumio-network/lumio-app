@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { ContractName } from "@lumio/sdk";
+import type { ContractName } from "@lumio/shared";
 
 /**
  * Treasury endpoints will read pooled balances via `@lumio/sdk`. Scaffold only:

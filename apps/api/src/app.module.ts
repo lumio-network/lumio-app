@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { APP_GUARD } from "@nestjs/core";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { HealthController } from "./health/health.controller";
+import { DatabaseHealthIndicator } from "./health/database-health.indicator";
 import { HealthService } from "./health/health.service";
 import { MetricsController } from "./metrics/metrics.controller";
 import { MetricsMiddleware } from "./metrics/metrics.middleware";
@@ -40,6 +41,7 @@ import type { AppConfig } from "./config/env.validation";
   controllers: [HealthController, MetricsController],
   providers: [
     HealthService,
+    DatabaseHealthIndicator,
     MetricsMiddleware,
     MetricsService,
     { provide: APP_GUARD, useClass: ThrottlerGuard },

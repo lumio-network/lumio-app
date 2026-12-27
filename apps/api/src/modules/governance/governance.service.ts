@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { ContractName, Tally } from "@lumio/sdk";
+import type { ContractName, Tally } from "@lumio/shared";
 
 /**
  * Governance endpoints will read proposals and tallies via `@lumio/sdk`.

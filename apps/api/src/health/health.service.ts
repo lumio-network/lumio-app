@@ -1,17 +1,20 @@
 import { Injectable } from "@nestjs/common";
+import { DatabaseHealthIndicator, type HealthIndicatorResult } from "./database-health.indicator";
 
 @Injectable()
 export class HealthService {
-  performHealthCheck(): {
+  constructor(private readonly databaseHealthIndicator: DatabaseHealthIndicator) {}
+
+  async performHealthCheck(): Promise<{
     status: "ok" | "unhealthy";
     service: string;
     time: string;
     indicators: Record<string, unknown>;
-  } {
-    // TODO: Add dependency checks when the database layer is implemented.
+  }> {
+    const database = await this.checkDatabase();
     const indicators = {
       liveness: this.checkLiveness(),
-      // database: this.checkDatabase(),
+      database,
     };
     const allHealthy = Object.values(indicators).every((indicator) => indicator.status === "up");
 
@@ -31,6 +34,17 @@ export class HealthService {
         : { status: "down", details: "process uptime is 0" };
     } catch (error) {
       return { status: "down", details: `liveness check failed: ${(error as Error).message}` };
+    }
+  }
+
+  private async checkDatabase(): Promise<HealthIndicatorResult> {
+    try {
+      return await this.databaseHealthIndicator.check();
+    } catch (error) {
+      return {
+        status: "down",
+        details: `database probe failed: ${(error as Error).message}`,
+      };
     }
   }
 }

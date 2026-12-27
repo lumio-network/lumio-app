@@ -29,9 +29,17 @@ export class HealthController {
         time: { type: "string", format: "date-time" },
         indicators: {
           type: "object",
-          required: ["liveness"],
+          required: ["liveness", "database"],
           properties: {
             liveness: {
+              type: "object",
+              required: ["status", "details"],
+              properties: {
+                status: { type: "string", enum: ["up", "down"] },
+                details: { type: "string" },
+              },
+            },
+            database: {
               type: "object",
               required: ["status", "details"],
               properties: {
@@ -60,8 +68,8 @@ export class HealthController {
     },
   })
   @Version(VERSION_NEUTRAL)
-  check() {
-    const healthStatus = this.healthService.performHealthCheck();
+  async check() {
+    const healthStatus = await this.healthService.performHealthCheck();
 
     if (healthStatus.status === "unhealthy") {
       throw new HttpException(healthStatus, HttpStatus.SERVICE_UNAVAILABLE);

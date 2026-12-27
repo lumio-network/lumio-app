@@ -18,6 +18,7 @@ describe("RequestIdMiddleware", () => {
 
     middleware.use(request, mockResponse, next);
 
+    expect(request.requestId).toBe("custom-trace-id-12345");
     expect(mockResponse.setHeader).toHaveBeenCalledWith("X-Request-Id", "custom-trace-id-12345");
     expect(next).toHaveBeenCalledTimes(1);
   });

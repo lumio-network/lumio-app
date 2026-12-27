@@ -13,7 +13,7 @@ import {
  * predictable body shape.
  *
  * Envelope:
- *   { statusCode, message, error, timestamp, path }
+ *   { statusCode, message, error, timestamp, path, requestId? }
  */
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -27,12 +27,13 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const response = ctx.getResponse<{
       status(code: number): { json(body: unknown): void };
     }>();
-    const request = ctx.getRequest<{ method: string; url: string }>();
+    const request = ctx.getRequest<{ method: string; url: string; requestId?: string }>();
 
     const { statusCode, message, error } = this.extractErrorDetails(exception);
+    const requestId = request.requestId;
 
     this.logger.error(
-      `${request.method} ${request.url} → ${statusCode}: ${message}`,
+      `${request.method} ${request.url} → ${statusCode}: ${message} [requestId=${requestId ?? "unknown"}]`,
       exception instanceof Error ? exception.stack : undefined,
     );
 
@@ -42,6 +43,11 @@ export class AllExceptionsFilter implements ExceptionFilter {
       error,
       timestamp: new Date().toISOString(),
       path: request.url,
+      ...(statusCode >= HttpStatus.INTERNAL_SERVER_ERROR &&
+      statusCode < HttpStatus.INTERNAL_SERVER_ERROR + 100 &&
+      requestId
+        ? { requestId }
+        : {}),
     });
   }
 
